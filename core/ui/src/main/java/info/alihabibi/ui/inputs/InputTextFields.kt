@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import info.alihabibi.designsystem.R
 import info.alihabibi.designsystem.theme.ErrorRed
-import info.alihabibi.designsystem.theme.Primary
 
 @Composable
 fun AppTitledTextField(
@@ -60,7 +59,7 @@ fun AppTitledTextField(
         OutlinedTextField(
             modifier = modifier
                 .fillMaxWidth()
-                .height(55.dp)
+                .heightIn(min = 55.dp)
                 .padding(start = 12.dp, end = 12.dp, top = 6.dp),
             value = text,
             onValueChange = onValueChange,
@@ -162,7 +161,7 @@ fun AppTitledPriceTextField(
         OutlinedTextField(
             modifier = modifier
                 .fillMaxWidth()
-                .height(55.dp)
+                .heightIn(min = 55.dp)
                 .padding(start = 12.dp, end = 12.dp, top = 6.dp),
             value = text,
             onValueChange = onValueChange,
@@ -265,7 +264,7 @@ fun AppTitledPhoneTextField(
         OutlinedTextField(
             modifier = modifier
                 .fillMaxWidth()
-                .height(55.dp)
+                .heightIn(min = 55.dp)
                 .padding(start = 12.dp, end = 12.dp, top = 6.dp),
             value = text,
             onValueChange = onValueChange,
@@ -363,7 +362,7 @@ fun AppCardNumberTextField(
         OutlinedTextField(
             modifier = modifier
                 .fillMaxWidth()
-                .height(55.dp)
+                .heightIn(min = 55.dp)
                 .padding(start = 12.dp, end = 12.dp, top = 6.dp),
             value = text,
             onValueChange = onValueChange,
