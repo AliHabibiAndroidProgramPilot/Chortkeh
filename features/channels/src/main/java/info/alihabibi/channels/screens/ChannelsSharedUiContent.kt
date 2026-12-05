@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import info.alihabibi.common_android.AndroidUtils
+import info.alihabibi.common_android.RequestSMSPermission
 import info.alihabibi.designsystem.R
 import info.alihabibi.designsystem.theme.Gray5
 import info.alihabibi.designsystem.theme.Gray7
@@ -78,9 +79,24 @@ internal fun BankAccountChannelContent(
         )
     )
     var hasRequestedSmsPermissions by rememberSaveable { mutableStateOf(false) }
-    var showSMSRequestDialog by remember { mutableStateOf(false) }
-    if (showSMSRequestDialog)
-        AppDialog(
+    var showSMSRequester by remember { mutableStateOf(false) }
+    if (showSMSRequester)
+        RequestSMSPermission(
+            onConfirm = {
+                when {
+                    hasRequestedSmsPermissions && !smsPermissions.shouldShowRationale ->
+                        AndroidUtils.openAppSetting(context)
+                    else -> {
+                        hasRequestedSmsPermissions = true
+                        smsPermissions.launchMultiplePermissionRequest()
+                    }
+                }
+            },
+            onDismiss = {
+                showSMSRequester = false
+            }
+        )
+        /*AppDialog(
             title = stringResource(id = R.string.sms_access),
             message = stringResource(id = R.string.need_sms_permission),
             confirmButtonText = stringResource(id = R.string.I_give_permission),
@@ -102,7 +118,7 @@ internal fun BankAccountChannelContent(
             onDismissRequest = {
                 showSMSRequestDialog = false
             }
-        )
+        )*/
 
     var showSmsSourceRemovingDialog by remember { mutableStateOf(false) }
     if (showSmsSourceRemovingDialog && isEditing)
@@ -174,7 +190,7 @@ internal fun BankAccountChannelContent(
                     } else if (smsPermissions.allPermissionsGranted) {
                         onFetchSmsSenders()
                     } else {
-                        showSMSRequestDialog = true
+                        showSMSRequester = true
                     }
                 }
                 .padding(horizontal = 4.dp),

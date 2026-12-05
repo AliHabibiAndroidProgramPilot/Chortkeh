@@ -96,17 +96,8 @@ class HomeViewModel(
     fun onEvent(event: HomeUiIntent) {
         when (event) {
 
-            is HomeUiIntent.SaveSmsPermissionModalShownState -> saveSmsPermissionModalShownState(event.value)
-
             is HomeUiIntent.ChangeIsFirstLaunchFlag -> changeIsFirstLaunchFlag(event.value)
 
-        }
-    }
-
-    private fun saveSmsPermissionModalShownState(value: Boolean) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isSmsModalShown = value) }
-            dataStoreUseCases.saveSmsModalShownStateUseCase.invoke(value)
         }
     }
 
@@ -135,8 +126,6 @@ class HomeViewModel(
 }
 
 sealed interface HomeUiIntent {
-
-    data class SaveSmsPermissionModalShownState(val value: Boolean) : HomeUiIntent
 
     data class ChangeIsFirstLaunchFlag(val value: Boolean) : HomeUiIntent
 

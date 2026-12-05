@@ -92,9 +92,6 @@ fun HomeDestination(
 
     HomeScreen(
         uiState = uiState,
-        onSmsModalShowed = {
-            viewModel.onEvent(HomeUiIntent.SaveSmsPermissionModalShownState(value = true))
-        },
         onAppFeature = {
             scope.launch {
                 SnackBarController.sendEvent(
@@ -114,7 +111,6 @@ fun HomeDestination(
 @Composable
 private fun HomeScreen(
     uiState: HomeUiState,
-    onSmsModalShowed: () -> Unit = {},
     onAnnouncements: () -> Unit = {},
     onNewChannel: () -> Unit = {},
     onChannels: () -> Unit = {},
@@ -123,20 +119,9 @@ private fun HomeScreen(
 
     val notificationPermission =
         rememberPermissionState(permission = Manifest.permission.POST_NOTIFICATIONS)
-    val smsPermissions = rememberMultiplePermissionsState(
-        permissions = listOf(
-            Manifest.permission.RECEIVE_SMS,
-            Manifest.permission.READ_SMS
-        )
-    )
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationPermission.status.isGranted)
         RequestNotificationPermission(notificationPermission = notificationPermission)
-    if (uiState.isSmsModalShown == false && !smsPermissions.allPermissionsGranted)
-        RequestSMSPermission(
-            smsPermissions = smsPermissions,
-            onSmsModalShown = onSmsModalShowed
-        )
 
     var showChannelsBottomSheet by remember { mutableStateOf(false) }
     if (showChannelsBottomSheet)
