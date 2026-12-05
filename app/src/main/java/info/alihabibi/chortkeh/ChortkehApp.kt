@@ -10,7 +10,6 @@ import info.alihabibi.datastore.di.datastoreModule
 import info.alihabibi.domain.di.domainModule
 import info.alihabibi.home.di.homeModule
 import info.alihabibi.new_transaction.di.newTransactionModule
-import info.alihabibi.onboarding.di.onBoardingModule
 import info.alihabibi.profile.di.profileModule
 import info.alihabibi.reminder.di.reminderModule
 import info.alihabibi.report.di.reportModule
@@ -32,7 +31,6 @@ class ChortkehApp : Application() {
                     databaseModule,
                     smsModule,
                     commonModule,
-                    onBoardingModule,
                     homeModule,
                     newTransactionModule,
                     profileModule,

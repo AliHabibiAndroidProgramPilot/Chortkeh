@@ -1,4 +1,4 @@
-package info.alihabibi.onboarding
+package info.alihabibi.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -43,7 +43,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun OnBoardingDestination(
     onEnterApplication: () -> Unit,
-    viewModel: OnBoardingViewModel = koinViewModel()
+    viewModel: HomeViewModel = koinViewModel()
 ) {
 
     val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
@@ -54,7 +54,7 @@ fun OnBoardingDestination(
     OnBoardingScreen(
         pages = pagerContent,
         onEnterApplication = {
-            viewModel.onEvent(OnBoardingUiIntent.ChangeIsFirstLaunchFlag(false))
+            viewModel.onEvent(HomeUiIntent.ChangeIsFirstLaunchFlag(false))
             onEnterApplication()
         }
     )

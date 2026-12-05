@@ -19,7 +19,7 @@ class MainActivityViewModel(datastoreUseCase: DatastoreUseCases) : ViewModel() {
             .stateIn(
                 scope = viewModelScope,
                 initialValue = MainActivityUiState.Loading,
-                started = SharingStarted.Eagerly
+                started = SharingStarted.WhileSubscribed(5_000)
             )
 
 }
@@ -29,7 +29,7 @@ sealed interface MainActivityUiState {
     data object Loading : MainActivityUiState
 
     /**
-     * Returns `true` if the ui state wasn't loaded yet and it should keep showing the splash screen.
+     * Returns `true` if the ui state wasn't loaded yet, and it should keep showing the splash screen.
      */
     fun shouldKeepSplashScreen(): Boolean = this is Loading
 

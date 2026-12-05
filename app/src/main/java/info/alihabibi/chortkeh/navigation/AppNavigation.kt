@@ -12,7 +12,7 @@ import info.alihabibi.channels.channelsGraph
 import info.alihabibi.home.HomeDestination
 import info.alihabibi.new_transaction.NewTransactionGraphRoute
 import info.alihabibi.new_transaction.newTransactionGraph
-import info.alihabibi.onboarding.OnBoardingDestination
+import info.alihabibi.home.OnBoardingDestination
 import info.alihabibi.profile.Profile
 import info.alihabibi.profile.profileGraph
 import info.alihabibi.reminder.RemindersList

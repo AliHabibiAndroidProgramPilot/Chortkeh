@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             ChortkehTheme {
                 val navController = rememberNavController()
-                val uiState = viewModel.uiState.collectAsState()
+                val uiState = viewModel.uiState.collectAsStateWithLifecycle(initialValue = MainActivityUiState.Loading)
                 val deepLinkIntent by deepLinkIntentState.collectAsStateWithLifecycle()
                 val currentDestination by navController.currentBackStackEntryAsState()
                 val shouldShowBottomBar = topLevelDestinations.any {

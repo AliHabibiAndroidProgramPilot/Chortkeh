@@ -28,9 +28,6 @@ dependencies {
     // common android
     implementation(projects.core.commonAndroid)
 
-    // onboarding
-    implementation(projects.features.onboarding)
-
     // new transaction
     implementation(projects.features.newTransaction)
 
