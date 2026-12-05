@@ -50,13 +50,11 @@ import androidx.compose.ui.util.fastMapIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.rememberPermissionState
 import info.alihabibi.common.PersianDateFormatter
 import info.alihabibi.common.Utils
 import info.alihabibi.common_android.AndroidUtils
 import info.alihabibi.common_android.RequestNotificationPermission
-import info.alihabibi.common_android.RequestSMSPermission
 import info.alihabibi.common_android.snackbar.SnackBarController
 import info.alihabibi.common_android.snackbar.SnackBarEvent
 import info.alihabibi.designsystem.R
@@ -66,10 +64,10 @@ import info.alihabibi.designsystem.theme.Primary
 import info.alihabibi.ui.buttons.AppFeatureBotton
 import info.alihabibi.ui.buttons.AppFeatures
 import info.alihabibi.ui.buttons.AppOutlinedButton
-import info.alihabibi.ui.charts.pie_chart.AppPieChart
 import info.alihabibi.ui.charts.gauge_chart.GaugeChart
 import info.alihabibi.ui.charts.gauge_chart.GaugeChartData
 import info.alihabibi.ui.charts.gauge_chart.GaugeChartState
+import info.alihabibi.ui.charts.pie_chart.AppPieChart
 import info.alihabibi.ui.charts.pie_chart.PieChartData
 import info.alihabibi.ui.dialogs.ChannelListedBottomSheet
 import info.alihabibi.ui.headrs.HomePageHeader
