@@ -44,6 +44,12 @@
     <string name="stairs_subtitle">هدف‌گذاری مالی</string>
     <string name="all_transactions">همه تراکنش ها</string>
     <string name="not_available">این بخش هنوز در دسترس نیست</string>
+    <string name="transaction_details">جزئیات تراکنش</string>
+    <string name="text_return">بازگشت</string>
+    <string name="category_title">دسته بندی پرداخت</string>
+    <string name="price_title">مبلغ پرداخت</string>
+    <string name="deposit_from">برداشت از</string>
+    <string name="date_and_time">تاریخ و ساعت</string>
 
     // On Boarding
     <string name="piggy_bank">قلک</string>

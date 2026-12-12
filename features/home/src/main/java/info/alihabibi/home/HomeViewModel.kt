@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val dataStoreUseCases: DatastoreUseCases,
-    transactionUseCases: TransactionUseCases,
+    private val transactionUseCases: TransactionUseCases,
     channelsUseCase: ChannelUseCases
 ) : ViewModel() {
 
@@ -49,7 +49,7 @@ class HomeViewModel(
                 else
                     it.toUiModel()
             }
-            val uiLastTransactions = lastTransactions.fastMap(Transaction::toUiModel)
+            val uiLastTransactions = lastTransactions.map(Transaction::toUiModel)
             _uiState.update {
                 it.copy(
                     isSmsModalShown = isSmsModalShown,
@@ -98,6 +98,14 @@ class HomeViewModel(
 
             is HomeUiIntent.ChangeIsFirstLaunchFlag -> changeIsFirstLaunchFlag(event.value)
 
+            is HomeUiIntent.DeleteTransaction -> deleteTransaction(event.transactionId)
+
+        }
+    }
+
+    private fun deleteTransaction(transactionId: Long) {
+        viewModelScope.launch {
+            transactionUseCases.deleteTransactionUseCase.invoke(transactionId)
         }
     }
 
@@ -128,6 +136,8 @@ class HomeViewModel(
 sealed interface HomeUiIntent {
 
     data class ChangeIsFirstLaunchFlag(val value: Boolean) : HomeUiIntent
+
+    data class DeleteTransaction(val transactionId: Long) : HomeUiIntent
 
 }
 

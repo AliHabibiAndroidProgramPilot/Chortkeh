@@ -28,6 +28,8 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,6 +62,7 @@ import info.alihabibi.designsystem.R
 import info.alihabibi.designsystem.theme.Gray8
 import info.alihabibi.designsystem.theme.NeutralGray
 import info.alihabibi.designsystem.theme.Primary
+import info.alihabibi.model.ui_model.transaction.TransactionUiModel
 import info.alihabibi.ui.buttons.AppFeatureBotton
 import info.alihabibi.ui.buttons.AppFeatures
 import info.alihabibi.ui.buttons.AppOutlinedButton
@@ -68,7 +71,9 @@ import info.alihabibi.ui.charts.gauge_chart.GaugeChartData
 import info.alihabibi.ui.charts.gauge_chart.GaugeChartState
 import info.alihabibi.ui.charts.pie_chart.AppPieChart
 import info.alihabibi.ui.charts.pie_chart.PieChartData
+import info.alihabibi.ui.dialogs.AppDialog
 import info.alihabibi.ui.dialogs.ChannelListedBottomSheet
+import info.alihabibi.ui.dialogs.TransactionDetailsBottomSheet
 import info.alihabibi.ui.headrs.HomePageHeader
 import info.alihabibi.ui.items.TransactionItem
 import kotlinx.coroutines.launch
@@ -79,7 +84,8 @@ fun HomeDestination(
     viewModel: HomeViewModel = koinViewModel(),
     onAnnouncements: () -> Unit = {},
     onNewChannel: () -> Unit = {},
-    onChannels: () -> Unit = {}
+    onChannels: () -> Unit = {},
+    onEditTransaction: (Long) -> Unit = {}
 ) {
 
     val content = LocalContext.current
@@ -98,7 +104,11 @@ fun HomeDestination(
         },
         onAnnouncements = onAnnouncements,
         onNewChannel = onNewChannel,
-        onChannels = onChannels
+        onChannels = onChannels,
+        onEditTransaction = onEditTransaction,
+        onDeleteTransaction = { transactionId ->
+            viewModel.onEvent(HomeUiIntent.DeleteTransaction(transactionId))
+        }
     )
 
 }
@@ -110,7 +120,9 @@ private fun HomeScreen(
     onAnnouncements: () -> Unit = {},
     onNewChannel: () -> Unit = {},
     onChannels: () -> Unit = {},
-    onAppFeature: () -> Unit = {}
+    onAppFeature: () -> Unit = {},
+    onEditTransaction: (Long) -> Unit = {},
+    onDeleteTransaction: (Long) -> Unit = {}
 ) {
 
     val notificationPermission =
@@ -136,7 +148,8 @@ private fun HomeScreen(
         )
 
     val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
-    val isCompact = !windowAdaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(widthDpBreakpoint = 600)
+    val isCompact =
+        !windowAdaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(widthDpBreakpoint = 600)
 
     val scrollState = rememberScrollState()
 
@@ -174,7 +187,11 @@ private fun HomeScreen(
 
             Spacer(modifier = Modifier.height(height = 16.dp))
 
-            LastTransactionsSection(uiState = uiState)
+            LastTransactionsSection(
+                lastTransactions = uiState.lastTransactions,
+                onEditTransaction = onEditTransaction,
+                onDeleteTransaction = onDeleteTransaction
+            )
 
         }
     } else {
@@ -232,7 +249,11 @@ private fun HomeScreen(
 
                     Spacer(modifier = Modifier.height(height = 16.dp))
 
-                    LastTransactionsSection(uiState = uiState)
+                    LastTransactionsSection(
+                        lastTransactions = uiState.lastTransactions,
+                        onEditTransaction = onEditTransaction,
+                        onDeleteTransaction = onDeleteTransaction
+                    )
 
                 }
 
@@ -270,7 +291,11 @@ private fun AccountSelectorRow(
         )
 
         Text(
-            text = "${stringResource(id = R.string.bookkeeping)} ${uiState.persianMonthName} ${stringResource(id = R.string.month)}",
+            text = "${stringResource(id = R.string.bookkeeping)} ${uiState.persianMonthName} ${
+                stringResource(
+                    id = R.string.month
+                )
+            }",
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp),
             overflow = TextOverflow.Ellipsis
         )
@@ -304,12 +329,12 @@ private fun GaugeChartCard(uiState: HomeUiState) {
             data = GaugeChartData(
                 totalIncome = uiState.monthTotalIncome.ifEmpty { "0" },
                 remainedBalance = uiState.remainedBalance.ifEmpty { "0" },
-                bottomMessage = when(uiState.gaugeChartState) {
+                bottomMessage = when (uiState.gaugeChartState) {
                     GaugeChartState.EMPTY -> stringResource(id = R.string.empty_balance_state)
                     GaugeChartState.GREEN -> stringResource(id = R.string.good_balance_state)
                     GaugeChartState.RED -> stringResource(id = R.string.bad_balance_state)
                 },
-                iconResId = when(uiState.gaugeChartState) {
+                iconResId = when (uiState.gaugeChartState) {
                     GaugeChartState.EMPTY, GaugeChartState.RED -> R.drawable.warnign_red_2
                     GaugeChartState.GREEN -> R.drawable.green_tick
                 }
@@ -495,7 +520,11 @@ private fun PieChartSection(uiState: HomeUiState) {
 
             Text(
                 modifier = Modifier.fillMaxWidth(),
-                text = "${stringResource(id = R.string.last_actions)} ${uiState.persianMonthName} ${stringResource(id = R.string.month)}",
+                text = "${stringResource(id = R.string.last_actions)} ${uiState.persianMonthName} ${
+                    stringResource(
+                        id = R.string.month
+                    )
+                }",
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 18.sp,
                     textAlign = TextAlign.Right
@@ -523,7 +552,8 @@ private fun PieChartSection(uiState: HomeUiState) {
                 ) {
 
                     val data = remember(key1 = uiState.expensesByCategories) {
-                        val colorsList = AndroidUtils.generateDistinctColors(uiState.expensesByCategories.size)
+                        val colorsList =
+                            AndroidUtils.generateDistinctColors(uiState.expensesByCategories.size)
                         uiState.expensesByCategories.fastMapIndexed { index, category ->
                             PieChartData(
                                 category.categoryTitle,
@@ -550,8 +580,84 @@ private fun PieChartSection(uiState: HomeUiState) {
 
 @Composable
 private fun LastTransactionsSection(
-    uiState: HomeUiState
+    lastTransactions: List<TransactionUiModel>,
+    onEditTransaction: (Long) -> Unit = {},
+    onDeleteTransaction: (Long) -> Unit = {}
 ) {
+
+    val state = remember { LastTransactionsSectionState() }
+
+    var showTransactionDeleteDialog by remember { mutableStateOf(false) }
+    var transactionIdToDelete by remember { mutableLongStateOf(-1) }
+
+    val formattedDates = remember(lastTransactions) {
+        lastTransactions.map { transaction ->
+            PersianDateFormatter.format(
+                transaction.year,
+                transaction.month,
+                transaction.dayOfWeekName,
+                transaction.day,
+                transaction.time
+            )
+        }
+    }
+
+    if (state.isDetailsSheetVisible && state.selectedIndex > -1) {
+        val transaction = lastTransactions[state.selectedIndex]
+        val dateAndTime = formattedDates[state.selectedIndex]
+
+        val categoryLabel = stringResource(id = R.string.category_title)
+        val priceLabel = stringResource(id = R.string.price_title)
+        val depositFromLabel = stringResource(id = R.string.deposit_from)
+        val dateTimeLabel = stringResource(id = R.string.date_and_time)
+
+        val sheetItems = remember(
+            transaction,
+            dateAndTime,
+            categoryLabel,
+            priceLabel,
+            depositFromLabel,
+            dateTimeLabel
+        ) {
+            listOf(
+                categoryLabel to transaction.category?.title.orEmpty(),
+                priceLabel to transaction.amount,
+                depositFromLabel to transaction.channel?.channelName.orEmpty(),
+                dateTimeLabel to dateAndTime
+            )
+        }
+
+        TransactionDetailsBottomSheet(
+            items = sheetItems,
+            onDismissRequest = state::dismiss,
+            onDelete = {
+                transactionIdToDelete = transaction.id
+                showTransactionDeleteDialog = true
+            },
+            onEdit = {
+                state.dismiss()
+                onEditTransaction(transaction.id)
+            }
+        )
+    }
+
+    if (showTransactionDeleteDialog) {
+        AppDialog(
+            title = stringResource(id = R.string.delete_transaction),
+            message = stringResource(id = R.string.delete_transaction_description),
+            confirmButtonText = stringResource(id = R.string.delete),
+            cancelButtonText = stringResource(id = R.string.cancel),
+            onConfirmClicked = {
+                if (transactionIdToDelete > -1)
+                    onDeleteTransaction(transactionIdToDelete)
+                showTransactionDeleteDialog = false
+                state.dismiss()
+            },
+            onCancelClicked = { showTransactionDeleteDialog = false },
+            onDismissRequest = { showTransactionDeleteDialog = false }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -559,23 +665,25 @@ private fun LastTransactionsSection(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        val lastTransactions = uiState.lastTransactions
-        repeat(lastTransactions.size.coerceIn(0..5)) { index ->
-            TransactionItem(
-                title = lastTransactions[index].category?.title.orEmpty(),
-                transactionAmount = lastTransactions[index].amount,
-                subTitle = PersianDateFormatter.format(
-                    lastTransactions[index].year,
-                    lastTransactions[index].month,
-                    lastTransactions[index].dayOfWeekName,
-                    lastTransactions[index].day,
-                    lastTransactions[index].time
-                ),
-                iconResId = lastTransactions[index].category?.icon?.iconResId ?: R.drawable.category_ic_others
-            )
+        lastTransactions.forEachIndexed { index, transaction ->
+            key(transaction.id) {
+                val onItemClick = remember(state, index) {
+                    { state.openDialog(index) }
+                }
+                TransactionItem(
+                    title = transaction.category?.title.orEmpty(),
+                    transactionAmount = transaction.amount,
+                    subTitle = formattedDates[index],
+                    iconResId = transaction.category?.icon?.iconResId
+                        ?: R.drawable.category_ic_others,
+                    clickable = true,
+                    onClick = onItemClick
+                )
+            }
         }
 
     }
+
 }
 
 @Preview(showBackground = true, showSystemUi = true)

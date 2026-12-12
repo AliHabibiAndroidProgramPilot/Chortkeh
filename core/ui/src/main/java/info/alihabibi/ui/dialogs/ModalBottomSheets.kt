@@ -44,9 +44,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import info.alihabibi.designsystem.R
+import info.alihabibi.ui.buttons.AppButton
 import info.alihabibi.ui.items.ListedBottomSheetItem
 import info.alihabibi.ui.items.ListedChannelItem
 import info.alihabibi.ui.items.SmsListItem
+import info.alihabibi.ui.items.TitleDescriptionRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -412,6 +414,103 @@ fun <T> ChannelListedBottomSheet(
                     }
 
                 }
+
+            }
+
+        }
+
+    }
+
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TransactionDetailsBottomSheet(
+    bottomSheetTitle: String = stringResource(id = R.string.transaction_details),
+    items: List<Pair<String, String>>,
+    onDelete: () -> Unit,
+    onEdit: () -> Unit,
+    onDismissRequest: () -> Unit
+) {
+
+    ModalBottomSheet(
+        containerColor = MaterialTheme.colorScheme.surface,
+        onDismissRequest = onDismissRequest
+    ) {
+
+        Surface(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+
+                Box(modifier = Modifier.fillMaxWidth()) {
+
+                    Text(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(alignment = Alignment.Center),
+                        text = bottomSheetTitle,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            textAlign = TextAlign.Center,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+
+
+                        IconButton(
+                            modifier = Modifier.size(size = 24.dp),
+                            onClick = onDelete
+                        ) {
+
+                            Icon(
+                                painter = painterResource(id = R.drawable.trash),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                        }
+
+                        Spacer(modifier = Modifier.width(width = 12.dp))
+
+
+                        IconButton(
+                            modifier = Modifier.size(size = 24.dp),
+                            onClick = onEdit
+                        ) {
+
+                            Icon(
+                                painter = painterResource(id = R.drawable.edit),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                        }
+
+                    }
+
+                }
+
+                Spacer(modifier = Modifier.height(height = 12.dp))
+
+                items.forEach { TitleDescriptionRow(it) }
+
+                AppButton(
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                    onClick = onDismissRequest,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    text = stringResource(id = R.string.text_return)
+                )
 
             }
 

@@ -10,9 +10,9 @@ import info.alihabibi.channels.AddChannel
 import info.alihabibi.channels.ChannelGraphRoute
 import info.alihabibi.channels.channelsGraph
 import info.alihabibi.home.HomeDestination
+import info.alihabibi.home.OnBoardingDestination
 import info.alihabibi.new_transaction.NewTransactionGraphRoute
 import info.alihabibi.new_transaction.newTransactionGraph
-import info.alihabibi.home.OnBoardingDestination
 import info.alihabibi.profile.Profile
 import info.alihabibi.profile.profileGraph
 import info.alihabibi.reminder.RemindersList
@@ -70,6 +70,9 @@ fun DemoNavHost(
                 onNewChannel = {
                     navController.navigate(ChannelGraphRoute)
                     navController.navigate(AddChannel)
+                },
+                onEditTransaction = { transactionId ->
+                    navController.navigate(NewTransactionGraphRoute(transactionId))
                 }
             )
         }
